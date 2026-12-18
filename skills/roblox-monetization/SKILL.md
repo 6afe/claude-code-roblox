@@ -5,6 +5,49 @@ description: Roblox monetization done correctly and ethically — gamepasses vs 
 
 # Roblox Monetization
 
+## Execution contract (medium-effort proof) — mandatory, read first
+
+This workflow is built to survive **medium effort**: effort changes how
+deep each step goes, never which steps exist. A shorter answer that
+skips a step is a failed answer, not an efficient one.
+
+### Default parameters (fill before starting; user values override)
+
+| Parameter | Default |
+|---|---|
+| Product rule | cosmetic/convenience/time, never pay-to-win power |
+| Odds | disclosed wherever paid randomness exists |
+| Receipt rule | idempotent on PurchaseId, persist before PurchaseGranted, NotProcessedYet on any failure |
+| Pricing | anchored to session value, regional pricing left automatic |
+
+### Numbered checklist (execute in order; do not reorder or merge)
+
+1. [ ] Choose product type by the fairness test
+2. [ ] Implement ProcessReceipt in the only correct shape
+3. [ ] Design shop UX without dark patterns (clear price, confirm, balance-after)
+4. [ ] Define analytics funnel events
+5. [ ] Run pricing sanity numbers
+6. [ ] Complete the checklist incl. free-player path stated explicitly
+
+### Anti-skip rules
+
+1. State the filled defaults and every assumption up front; ask a
+   question only when a required input has no safe default and guessing
+   could lose data, spend currency, or copy protected design.
+2. Check a box only with evidence: `file:line`, a computed number, a
+   command/test output, or the produced artifact itself. "Done" with no
+   evidence counts as unchecked.
+3. `N/A` is allowed only for: Analytics rows only for a pre-launch prototype with no live economy (say so). Every other unchecked box makes
+   the result **INCOMPLETE** — say so in the first line.
+4. **GATE:** Hidden odds, fake scarcity, non-idempotent receipt, or grant-before-persist = FAIL; no stated free-player path = INCOMPLETE
+5. End with a checklist status table (`Step | PASS/FAIL/N-A | Evidence`)
+   plus an `Unverified:` line naming what never ran. If the gate fails,
+   lead with FAIL/INCOMPLETE/BLOCKED and the next concrete fix; never
+   call the work done, ready, or proven beyond the evidence.
+6. Never substitute a summary for the artifact: code, tables, numbers,
+   and file paths the checklist asks for must actually appear.
+
+
 ## When to use
 
 Adding or reviewing anything players pay Robux for: gamepasses, developer
@@ -161,7 +204,7 @@ from an over-generous faucet shows up there before it shows up in reviews.
 
 ## Pricing sanity
 
-- Anchor against session value: a consumable should feel worth it for the
+- Anchor against session value: a consumable must be priced to feel worth it for the
   session it affects; permanent perks can price higher.
 - Regional pricing is automatic for Robux — do not try to outsmart it.
 - Price changes: existing owners keep what they bought; never nerf a paid
@@ -178,3 +221,15 @@ from an over-generous faucet shows up there before it shows up in reviews.
 - [ ] Odds disclosed for any paid randomness; no fake scarcity/countdowns
 - [ ] Funnel events firing; economy sources/sinks logged
 - [ ] Shop usable with gamepad and on small phones (see roblox-ui skill)
+
+## Paid randomness (loot boxes / gacha)
+
+- Disclose exact per-item probabilities before purchase (render
+  `LootService.GetOdds()` output; never round 0.4% up to 1%) and
+  disclose pity thresholds and current pity progress. Hidden pity
+  on paid rolls is a dark pattern; disclosed pity is a feature.
+- The roll, pity update and grant are one server transaction keyed
+  by a server-minted rollId tied to the receipt: a paid roll that
+  crashes mid-grant replays the same result, never a free re-roll
+  and never a lost purchase. ProcessReceipt idempotency rules
+  above apply unchanged.

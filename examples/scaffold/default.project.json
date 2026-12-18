@@ -1,0 +1,1 @@
+{"name":"anime-battlegrounds","tree":{"$className":"DataModel","ReplicatedStorage":{"Shared":{"$path":"src/shared"}},"ServerScriptService":{"$path":"src/server"},"StarterPlayer":{"StarterPlayerScripts":{"$path":"src/client"}},"Workspace":{"$properties":{"StreamingEnabled":true,"StreamingMinRadius":64,"StreamingTargetRadius":192}}}}

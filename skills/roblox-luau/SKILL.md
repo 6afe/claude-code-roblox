@@ -5,6 +5,49 @@ description: Expert Roblox Luau development — strict typing, service/controlle
 
 # Roblox Luau Development
 
+## Execution contract (medium-effort proof) — mandatory, read first
+
+This workflow is built to survive **medium effort**: effort changes how
+deep each step goes, never which steps exist. A shorter answer that
+skips a step is a failed answer, not an efficient one.
+
+### Default parameters (fill before starting; user values override)
+
+| Parameter | Default |
+|---|---|
+| Typing | --!strict on new modules |
+| Remote rule | rate -> type -> range -> ownership -> distance -> state, in that order, every handler |
+| Data rule | session lock + retries with backoff/jitter + persist-before-acknowledge |
+| Architecture | services server-side, controllers client-side, shared = types/config only |
+
+### Numbered checklist (execute in order; do not reorder or merge)
+
+1. [ ] Place code in service/controller/shared by ownership
+2. [ ] Write remote handlers through the full validation ladder
+3. [ ] Apply DataStore patterns (lock, retry, reconcile, migrate)
+4. [ ] Type public APIs and config
+5. [ ] Run workflow checks (lint/type/test as project provides)
+6. [ ] Sweep pitfalls list before calling done
+
+### Anti-skip rules
+
+1. State the filled defaults and every assumption up front; ask a
+   question only when a required input has no safe default and guessing
+   could lose data, spend currency, or copy protected design.
+2. Check a box only with evidence: `file:line`, a computed number, a
+   command/test output, or the produced artifact itself. "Done" with no
+   evidence counts as unchecked.
+3. `N/A` is allowed only for: DataStore rows only for modules with provably no persistence. Every other unchecked box makes
+   the result **INCOMPLETE** — say so in the first line.
+4. **GATE:** Any handler skipping a ladder rung, yielding InvokeClient for a gameplay decision, or saving defaults after failed load = FAIL regardless of other quality
+5. End with a checklist status table (`Step | PASS/FAIL/N-A | Evidence`)
+   plus an `Unverified:` line naming what never ran. If the gate fails,
+   lead with FAIL/INCOMPLETE/BLOCKED and the next concrete fix; never
+   call the work done, ready, or proven beyond the evidence.
+6. Never substitute a summary for the artifact: code, tables, numbers,
+   and file paths the checklist asks for must actually appear.
+
+
 ## When to use
 
 Writing or reviewing any Roblox Luau: gameplay systems, server services,
